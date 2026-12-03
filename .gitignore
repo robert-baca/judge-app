@@ -5,3 +5,7 @@ data/submissions.json
 .env.local
 .env.*.local
 *.log
+
+# Cloudflare
+.wrangler/
+.dev.vars

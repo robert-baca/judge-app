@@ -5,12 +5,13 @@ import { fileURLToPath } from 'url';
 import cors from 'cors';
 import { randomUUID } from 'crypto';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+// On Cloudflare Workers the module has no file: URL; local file storage isn't used there.
+const __dirname = String(import.meta.url).startsWith('file:') ? path.dirname(fileURLToPath(import.meta.url)) : '/';
 
 // Vercel serverless: /tmp is the only writable dir, but it's per-instance.
 // For multi-device competitions, replace with a real DB (ask Claude).
-const IS_VERCEL = !!process.env.VERCEL;
+const IS_CLOUDFLARE = globalThis.navigator?.userAgent === 'Cloudflare-Workers';
+const IS_VERCEL = !!process.env.VERCEL || IS_CLOUDFLARE; // serverless: no local server, /tmp only
 const DATA_DIR = IS_VERCEL ? '/tmp' : path.join(__dirname, 'data');
 const SUBMISSIONS_FILE = path.join(DATA_DIR, 'submissions.json');
 const SCENARIOS_FILE = path.join(DATA_DIR, 'scenarios.json');
